@@ -2,12 +2,16 @@
 
 @section('content')
 <div class="container">
-    <h1 class="mb-4">Events</h1>
+    <h1 class="mb-4">🎉 Events</h1>
 
     <a href="{{ route('events.create') }}" class="btn btn-primary mb-3">Add Event</a>
 
-    <table class="table table-bordered">
-        <thead>
+    @if(session('success'))
+        <div class="alert alert-success">{{ session('success') }}</div>
+    @endif
+
+    <table class="table table-bordered table-hover align-middle">
+        <thead class="table-light">
             <tr>
                 <th>ID</th>
                 <th>Title</th>
@@ -24,19 +28,34 @@
             <tr>
                 <td>{{ $event->id }}</td>
                 <td>{{ $event->title }}</td>
-                <td>{{ $event->date }}</td>
+                <td>{{ $event->date }} {{ $event->time }}</td>
                 <td>{{ $event->venue }}</td>
-                <td>{{ ucfirst($event->status) }}</td>
+                <td>
+                    <span class="badge
+                        {{ $event->status == 'upcoming' ? 'bg-primary' : '' }}
+                        {{ $event->status == 'completed' ? 'bg-success' : '' }}
+                        {{ $event->status == 'cancelled' ? 'bg-danger' : '' }}">
+                        {{ ucfirst($event->status) }}
+                    </span>
+                </td>
                 <td>{{ $event->category->name ?? 'N/A' }}</td>
                 <td>{{ $event->department->name ?? 'N/A' }}</td>
-                <td>
-                    <a href="{{ route('events.show', $event) }}" class="btn btn-info btn-sm">View</a>
-                    <a href="{{ route('events.edit', $event) }}" class="btn btn-warning btn-sm">Edit</a>
-                    <form action="{{ route('events.destroy', $event) }}" method="POST" class="d-inline">
-                        @csrf @method('DELETE')
-                        <button type="submit" class="btn btn-danger btn-sm"
-                            onclick="return confirm('Are you sure?')">Delete</button>
-                    </form>
+                <td class="text-nowrap">
+                    <div class="d-flex gap-1">
+                        <a href="{{ route('events.show', $event) }}" class="btn btn-info btn-sm" data-bs-toggle="tooltip" title="View" aria-label="View">
+                            <i class="bi bi-eye"></i>
+                        </a>
+                        <a href="{{ route('events.edit', $event) }}" class="btn btn-warning btn-sm" data-bs-toggle="tooltip" title="Edit" aria-label="Edit">
+                            <i class="bi bi-pencil"></i>
+                        </a>
+                        <form action="{{ route('events.destroy', $event) }}" method="POST" onsubmit="return confirm('Are you sure?');" class="d-inline">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" class="btn btn-danger btn-sm" data-bs-toggle="tooltip" title="Delete" aria-label="Delete">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </form>
+                    </div>
                 </td>
             </tr>
             @endforeach
@@ -44,3 +63,4 @@
     </table>
 </div>
 @endsection
+

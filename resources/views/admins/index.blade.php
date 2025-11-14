@@ -12,6 +12,7 @@
                 <th>ID</th>
                 <th>Name</th>
                 <th>Email</th>
+                <th>Created</th>
                 <th>Actions</th>
             </tr>
         </thead>
@@ -21,13 +22,22 @@
                 <td>{{ $admin->id }}</td>
                 <td>{{ $admin->name }}</td>
                 <td>{{ $admin->email }}</td>
-                <td>
-                    <a href="{{ route('admins.show', $admin) }}" class="btn btn-info btn-sm">View</a>
-                    <a href="{{ route('admins.edit', $admin) }}" class="btn btn-warning btn-sm">Edit</a>
-                    <form action="{{ route('admins.destroy', $admin) }}" method="POST" class="d-inline">
-                        @csrf @method('DELETE')
-                        <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Delete this admin?')">Delete</button>
-                    </form>
+                <td>{{ optional($admin->created_at)->format('M d, Y') }}</td>
+                <td class="text-nowrap">
+                    <div class="d-flex gap-1">
+                        <a href="{{ route('admins.show', $admin) }}" class="btn btn-info btn-sm" data-bs-toggle="tooltip" title="View" aria-label="View">
+                            <i class="bi bi-eye"></i>
+                        </a>
+                        <a href="{{ route('admins.edit', $admin) }}" class="btn btn-warning btn-sm" data-bs-toggle="tooltip" title="Edit" aria-label="Edit">
+                            <i class="bi bi-pencil"></i>
+                        </a>
+                        <form action="{{ route('admins.destroy', $admin) }}" method="POST" class="d-inline" onsubmit="return confirm('Are you sure?');">
+                            @csrf @method('DELETE')
+                            <button type="submit" class="btn btn-danger btn-sm" data-bs-toggle="tooltip" title="Delete" aria-label="Delete">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </form>
+                    </div>
                 </td>
             </tr>
             @endforeach

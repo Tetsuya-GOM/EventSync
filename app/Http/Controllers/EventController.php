@@ -6,7 +6,6 @@ use App\Models\Event;
 use App\Models\Category;
 use App\Models\Department;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 
 class EventController extends Controller
 {
@@ -44,12 +43,7 @@ class EventController extends Controller
             'expected_participants' => 'nullable|integer|min:0',
             'category_id' => 'nullable|exists:categories,id',
             'department_id' => 'nullable|exists:departments,id',
-            'image' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
         ]);
-
-        if ($request->hasFile('image')) {
-            $validated['image'] = $request->file('image')->store('events', 'public');
-        }
 
         $validated['created_by'] = auth()->id() ?? 1; // fallback if no auth yet
 
@@ -92,15 +86,7 @@ class EventController extends Controller
             'expected_participants' => 'nullable|integer|min:0',
             'category_id' => 'nullable|exists:categories,id',
             'department_id' => 'nullable|exists:departments,id',
-            'image' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
         ]);
-
-        if ($request->hasFile('image')) {
-            if ($event->image) {
-                Storage::disk('public')->delete($event->image);
-            }
-            $validated['image'] = $request->file('image')->store('events', 'public');
-        }
 
         $event->update($validated);
 
@@ -108,14 +94,31 @@ class EventController extends Controller
     }
 
     /**
+     * Cancel the specified event (mark as cancelled).
+     */
+    public function cancel(Request $request, Event $event)
+    {
+        // Do not allow cancelling completed events
+        if ($event->status === 'completed') {
+            return redirect()
+                ->route('events.show', $event)
+                ->with('error', 'Completed events cannot be cancelled.');
+        }
+
+        if ($event->status !== 'cancelled') {
+            $event->update(['status' => 'cancelled']);
+        }
+
+        return redirect()
+            ->route('events.show', $event)
+            ->with('success', 'Event has been cancelled.');
+    }
+
+    /**
      * Remove the specified event from storage.
      */
     public function destroy(Event $event)
     {
-        if ($event->image) {
-            Storage::disk('public')->delete($event->image);
-        }
-
         $event->delete();
 
         return redirect()->route('events.index')->with('success', 'Event deleted successfully.');
